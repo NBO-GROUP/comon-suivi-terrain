@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Com’On Distri-Agri – Suivi des visites terrain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F2F5EE; --surface:#FFFFFF; --surface-2:#F7F9F4; --ink:#14231A; --muted:#58675C; --line:#DCE4D6;
+  --brand:#2B7A2B; --brand-ink:#FFFFFF; --brand-soft:#E4F1DD; --accent:#E0431C; --accent-ink:#FFFFFF; --accent-soft:#FDEAE3;
+  --c-commande:#2B7A2B; --c-interesse:#23708C; --c-relance:#A8650A; --c-refus:#6F7C73;
+  --shadow:0 1px 2px rgba(20,35,26,.06),0 6px 20px rgba(20,35,26,.05);
+  --f-display:'Bricolage Grotesque','Segoe UI',system-ui,-apple-system,sans-serif;
+  --f-body:'Figtree','Segoe UI',system-ui,-apple-system,sans-serif;
+  color-scheme:light;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1610; --surface:#16221A; --surface-2:#1B2A1F; --ink:#E7F0E4; --muted:#9BAB9E; --line:#2A3B2E;
+    --brand:#5DB53C; --brand-ink:#0E1610; --brand-soft:#223B22; --accent:#FF6A3D; --accent-ink:#1A0A04; --accent-soft:#3A1E15;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.25);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1610; --surface:#16221A; --surface-2:#1B2A1F; --ink:#E7F0E4; --muted:#9BAB9E; --line:#2A3B2E;
+  --brand:#5DB53C; --brand-ink:#0E1610; --brand-soft:#223B22; --accent:#FF6A3D; --accent-ink:#1A0A04; --accent-soft:#3A1E15;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.25);
+  color-scheme:dark;
+}
+html{scroll-padding-top:calc(70px + env(safe-area-inset-top,0px))}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--f-body);-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--surface);z-index:10}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.2;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+a{color:var(--brand)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+
+/* en-tête */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:10px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{height:46px;width:auto;border-radius:8px;background:#fff;padding:2px;flex:none}
+.brand h1{font-size:18px}
+.brand p{margin:0;font-size:13px;color:var(--muted)}
+.who{font-size:13px;color:var(--muted);text-align:right}
+.who b{display:block;color:var(--ink);font-weight:600}
+
+/* navigation */
+.tabs{display:flex;gap:6px;max-width:1100px;margin:0 auto;padding:12px 16px 0}
+.tabs a{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:500}
+.tabs a svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tabs a[aria-current="page"]{background:var(--brand-soft);color:var(--brand)}
+.tabs a.cta{background:var(--accent);color:var(--accent-ink);margin-left:auto}
+.tabs a.cta[aria-current="page"]{outline:2px solid var(--accent);outline-offset:2px}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 40px}
+.view-title{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin:6px 0 14px}
+.view-title h2{font-size:24px}
+.view-title p{margin:2px 0 0;color:var(--muted)}
+
+/* surfaces */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.card h3{font-size:16px;margin-bottom:12px}
+.grid{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:820px){.grid.two{grid-template-columns:1fr 1fr}.span2{grid-column:span 2}}
+.stack{display:grid;gap:14px}
+
+/* boutons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:600;text-decoration:none;color:var(--ink);min-height:40px}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.accent{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{border-color:var(--accent);color:var(--accent)}
+.btn.small{padding:6px 10px;min-height:34px;font-size:13px}
+.btn.block{width:100%;min-height:48px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* tableau de bord : la fiche du jour */
+.sheet-head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.sheet-head h2{font-size:26px}
+.sheet-head p{margin:2px 0 0;color:var(--muted)}
+.daynav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.daynav input,.daynav select,.ctl{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:8px 10px;min-height:40px}
+.grid20{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+@media(min-width:620px){.grid20{grid-template-columns:repeat(10,minmax(0,1fr))}}
+.cell{aspect-ratio:1/1.05;border-radius:9px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:6px 7px;text-align:left;min-width:0;overflow:hidden}
+.cell.on{background:var(--s);color:#fff;border:0;cursor:pointer}
+.cell.on:hover{filter:brightness(1.1)}
+.cell.off{border:1.5px dashed var(--line);color:var(--muted)}
+.cell b{font:700 13px var(--f-display)}
+.cell span{font-size:11px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--s);margin-right:6px;vertical-align:-1px}
+.legend b{color:var(--ink)}
+
+.strip{display:grid;grid-template-columns:repeat(2,1fr);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+@media(min-width:720px){.strip{grid-template-columns:repeat(3,1fr)}}
+.strip div{padding:14px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.strip strong{display:block;font:700 clamp(20px,6vw,28px)/1.1 var(--f-display);overflow-wrap:anywhere}
+.strip .hl strong{color:var(--brand)}
+.strip span{color:var(--muted);font-size:13px}
+.strip small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+
+.bars{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.bars li{display:grid;grid-template-columns:minmax(90px,36%) 1fr 32px;gap:10px;align-items:center;font-size:14px}
+.bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt{height:10px;background:var(--surface-2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bt i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.bn{text-align:right;font-weight:600}
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font-size:11px;font-family:var(--f-body)}
+.chart .grid-l{stroke:var(--line);stroke-width:1}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{text-align:left;font-weight:600;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+table.t td{padding:9px 8px;border-bottom:1px solid var(--line)}
+table.t td.n,table.t th.n{text-align:right}
+.scroll-x{overflow-x:auto}
+
+.pill{display:inline-flex;align-items:center;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;background:var(--s);color:#fff;white-space:nowrap}
+.chip{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12px;background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+.late{color:var(--accent);font-weight:600}
+.remind{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.remind li{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px}
+.remind li:last-child{border:0;padding-bottom:0}
+.remind small{display:block;color:var(--muted)}
+.banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.empty{padding:26px 10px;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+
+/* formulaire */
+.field{display:grid;gap:5px;min-width:0}
+.field label,.field legend{font-size:13px;font-weight:600;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:11px 12px;font-size:16px;min-height:46px}
+.field textarea{min-height:92px;resize:vertical}
+.fgrid{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:640px){.fgrid.c2{grid-template-columns:1fr 1fr}.fgrid.c3{grid-template-columns:repeat(3,1fr)}}
+fieldset{border:0;padding:0;margin:0}
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:640px){.seg{grid-template-columns:repeat(4,1fr)}}
+.seg label{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;padding:11px 8px;cursor:pointer;font-weight:600;font-size:14px;color:var(--ink);background:var(--surface-2)}
+.seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.seg label i{width:10px;height:10px;border-radius:3px;background:var(--s)}
+.seg label:has(input:checked){background:var(--s);border-color:var(--s);color:#fff}
+.seg label:has(input:checked) i{background:#fff}
+.seg label:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.linechip{display:inline-flex;align-items:center;gap:8px;background:var(--brand-soft);color:var(--brand);border-radius:99px;padding:5px 14px;font-weight:600;font-size:14px}
+.hint{font-size:13px;color:var(--muted)}
+.sect-t{font-size:15px;margin:0 0 10px}
+
+/* liste */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filters input[type=search]{flex:1 1 220px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:13px}
+.fchip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.vlist{display:grid;gap:10px}
+.vrow{display:grid;gap:4px;text-align:left;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--s);border-radius:12px;padding:12px 14px;cursor:pointer;width:100%}
+.vrow:hover{background:var(--surface-2)}
+.vrow .l1{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.vrow strong{font-size:16px}
+.vrow .l2{color:var(--muted);font-size:14px}
+.vrow .l3{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+
+/* produits vendus */
+.item{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);margin-bottom:8px}
+.item input{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
+.item .ip{grid-column:1/-1}
+.item .tot{display:flex;align-items:center;font-weight:600}
+.item .rm{justify-self:end}
+@media(min-width:640px){.item{grid-template-columns:2fr 1fr 1.2fr 1.2fr auto;align-items:center}.item .ip{grid-column:auto}}
+.ecart{font-weight:700}.ecart.bad{color:var(--accent)}.ecart.good{color:var(--brand)}
+.money{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sm{display:none}
+table.t tfoot td{font-weight:700;border-top:2px solid var(--line)}
+
+/* fenêtre de détail */
+.overlay{position:fixed;inset:0;background:rgba(10,18,12,.55);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:720px){.overlay{align-items:center}}
+.modal{background:var(--surface);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));border:1px solid var(--line)}
+@media(min-width:720px){.modal{border-radius:18px}}
+.modal h3{font-size:22px}
+dl.kv{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;margin:14px 0}
+dl.kv dt{color:var(--muted);font-size:13px;padding-top:2px}
+dl.kv dd{margin:0}
+
+/* fiche papier */
+.paper{background:#fff;color:#14231A;border:1px solid #cfd8c9;border-radius:6px;padding:18px;box-shadow:var(--shadow)}
+.paper-head{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
+.paper-head img{height:56px}
+.paper h3{font-size:20px;letter-spacing:.02em;text-transform:uppercase;text-align:center;flex:1;min-width:220px}
+.paper dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 12px;font-size:14px}
+.paper dt{font-weight:700}
+.paper dd{margin:0;border-bottom:1px dotted #9aa89a;min-height:1.4em}
+.paper table{width:100%;border-collapse:collapse;font-size:13px;min-width:900px}
+.paper th,.paper td{border:1px solid #4b5a4e;padding:5px 6px;text-align:left;vertical-align:top;height:30px}
+.paper th{background:#e8efe3;font-weight:700}
+.paper td:first-child{text-align:center;font-weight:700;width:36px}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--surface);padding:11px 18px;border-radius:12px;z-index:40;font-weight:600;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+@media(min-width:820px){.toast{bottom:28px}}
+
+@media(max-width:819px){
+  .lg{display:none}.sm{display:inline}
+  .tabs{position:fixed;left:0;right:0;bottom:0;max-width:none;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);justify-content:space-around;gap:2px;z-index:12}
+  .tabs a{flex-direction:column;gap:2px;font-size:11px;padding:6px 8px;border-radius:12px;flex:1;text-align:center}
+  .tabs a.cta{margin-left:0;flex:1.1}
+  main{padding-bottom:100px}
+  .who{display:none}
+}
+@page{size:landscape;margin:10mm}
+@media print{
+  body::before,.top,.tabs,.noprint,.toast{display:none!important}
+  body{background:#fff}
+  main{padding:0;max-width:none}
+  .paper{border:0;box-shadow:none;padding:0}
+  .scroll-x{overflow:visible}
+  .paper table{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <img class="logo" alt="Logo Com’On Distri-Agri" src="data:image/jpeg;base64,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">
+      <div>
+        <h1>Suivi des visites terrain</h1>
+        <p>Com’On Distri-Agri</p>
+      </div>
+    </div>
+    <div class="who" id="who"></div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Navigation principale">
+  <a href="#tableau" data-r="tableau"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h4v7H4zM10 4h4v16h-4zM16 9h4v11h-4z"/></svg><span class="lg">Tableau de bord</span><span class="sm">Tableau</span></a>
+  <a href="#visites" data-r="visites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Visites</span></a>
+  <a href="#cloture" data-r="cloture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg><span class="lg">Fin de journée</span><span class="sm">Clôture</span></a>
+  <a href="#fiche" data-r="fiche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/></svg><span class="lg">Fiche papier</span><span class="sm">Fiche</span></a>
+  <a href="#nouvelle" data-r="nouvelle" class="cta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="lg">Nouvelle visite</span><span class="sm">Nouvelle</span></a>
+</nav>
+
+<main id="view" tabindex="-1"></main>
+<div id="layer"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- constantes ---------- */
+var LOGO = "data:image/jpeg;base64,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";
+var STATUTS = [
+  {k:'commande', l:'Conclu', c:'--c-commande'},
+  {k:'interesse', l:'Intéressé', c:'--c-interesse'},
+  {k:'relance', l:'À relancer', c:'--c-relance'},
+  {k:'refus', l:'Refus', c:'--c-refus'}
+];
+var OPS = ['Prospection','Négociation','Vente cash','Vente à crédit','Livraison','Recouvrement','Suivi'];
+var NOMONEY = ['Prospection','Négociation','Suivi'];
+var SECTEURS = ['Maçonnerie','Briqueterie','Ferronnier','Chantiers','Quincaillerie','Menuiserie','Peinture','GMS','Boutiques de quartier','Boutiques de station-service','Hôtel / restaurant','Pharmacie','Commerce','Agriculture','Autre'];
+var CATALOGUE = {'Ciment':6500,'Fer à béton':5500,'Tôles':7500,'Peinture':18000,'Carrelage':6000,'Briques':250,'Fil de fer':25000,'Outillage':3500,'Engrais':22000,'Semences':2500,'Divers':1000};
+var DEPARTEMENTS = ['FMCG','Quincaillerie','Agro','Aliment de bétail'];
+var DEPT_PROD = {'FMCG':['Huile (carton)','Savon (carton)','Divers'],
+  'Quincaillerie':['Ciment','Fer à béton','Tôles','Peinture','Carrelage','Briques','Fil de fer','Outillage'],
+  'Agro':['Engrais','Semences'],'Aliment de bétail':['Aliment volaille','Aliment porc']};
+CATALOGUE['Huile (carton)']=21000; CATALOGUE['Savon (carton)']=12000; CATALOGUE['Aliment volaille']=14500; CATALOGUE['Aliment porc']=16000;
+var PRODUITS = Object.keys(CATALOGUE);
+var PROD_DEPT = {}; DEPARTEMENTS.forEach(function(d){ DEPT_PROD[d].forEach(function(p){ PROD_DEPT[p]=d; }); });
+var LINES = 20;
+var QUARTIERS = ['220 Logements','Air France','Assabou','Dioulakro','Habitat','Koffikro','Koko','Kokrenou','Millionnaire','Morofè','N’Zuessy','Ngokro','Quartier Commerce','Résidentiel','Zone industrielle'];
+var K_V='comon.visites.v2', K_P='comon.prefs.v2', K_C='comon.clotures.v2';
+
+/* ---------- utilitaires ---------- */
+function stat(k){ return STATUTS.filter(function(s){return s.k===k;})[0] || STATUTS[1]; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function pad(n){ return String(n).padStart(2,'0'); }
+function iso(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function todayISO(){ return iso(new Date()); }
+function addDays(s,n){ var d=new Date(s+'T12:00:00'); d.setDate(d.getDate()+n); return iso(d); }
+function diffDays(a,b){ return Math.round((new Date(a+'T12:00:00')-new Date(b+'T12:00:00'))/86400000); }
+function fmtDate(s){ if(!s) return ''; var p=s.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
+function fmtLong(s){ var t=new Date(s+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); return t.charAt(0).toUpperCase()+t.slice(1); }
+function uid(){ return 'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function plural(n,s,p){ return n+' '+(n>1?p:s); }
+function digits(s){ return String(s==null?'':s).replace(/\D/g,''); }
+function int(s){ return parseInt(digits(s),10)||0; }
+function group(s){ return digits(s).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0'); }
+function num(n){ var r=Math.round(n||0); return (r<0?'−':'')+group(Math.abs(r)); }
+function money(n){ return '<span class="money">'+num(n)+' FCFA</span>'; }
+function short(n){
+  if(n>=1e6) return (n/1e6).toFixed(n>=1e7?0:1).replace('.',',')+' M';
+  if(n>=1e3) return Math.round(n/1e3)+' k';
+  return String(Math.round(n));
+}
+var store = {
+  get:function(k,d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+  set:function(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+};
+
+/* ---------- calculs métier ---------- */
+function sumLines(L){ return (L||[]).reduce(function(a,l){ return a+(+l.q||0)*(+l.pu||0); },0); }
+function isMoneyOp(op){ return NOMONEY.indexOf(op)<0; }
+function encaisse(v){ return (v.operation==='Vente cash'||v.operation==='Recouvrement') ? (v.montant||0) : 0; }
+function totals(list){
+  var t={n:list.length,cash:0,credit:0,recouv:0,livre:0,nCash:0,nCredit:0,nRecouv:0,nLivre:0};
+  list.forEach(function(v){
+    var m=v.montant||0;
+    if(v.operation==='Vente cash'){ t.cash+=m; t.nCash++; }
+    else if(v.operation==='Vente à crédit'){ t.credit+=m; t.nCredit++; }
+    else if(v.operation==='Recouvrement'){ t.recouv+=m; t.nRecouv++; }
+    else if(v.operation==='Livraison'){ t.livre+=m; t.nLivre++; }
+  });
+  t.ca=t.cash+t.credit; t.attendu=t.cash+t.recouv;
+  return t;
+}
+function soldProducts(list){
+  var m={};
+  list.forEach(function(v){
+    if(v.operation!=='Vente cash' && v.operation!=='Vente à crédit') return;
+    (v.lignes||[]).forEach(function(l){
+      if(!l.p) return;
+      var o=m[l.p]||(m[l.p]={p:l.p,q:0,m:0}); o.q+=(+l.q||0); o.m+=(+l.q||0)*(+l.pu||0);
+    });
+  });
+  return Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return b.m-a.m;});
+}
+function lignesText(v){ return (v.lignes||[]).filter(function(l){return l.p;}).map(function(l){return l.p+' ×'+l.q;}).join(', '); }
+
+/* ---------- données de démonstration ---------- */
+function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; var t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function makeDemo(){
+  var r=rng(2026), out=[], cl={}, today=todayISO();
+  function pick(a){ return a[Math.floor(r()*a.length)]; }
+  var noms=['Kouadio','Traoré','Koné','Bamba','Yao','Coulibaly','Soro','N’Guessan','Ouattara','Diallo','Konan','Aka','Tano','Gbane'];
+  var prenoms=['Aya','Moussa','Adama','Michel','Ibrahim','Fatou','Jean','Awa','Serge','Salif'];
+  var naming={
+    'Maçonnerie':function(n){return 'Maçon '+pick(prenoms)+' '+n;},
+    'Briqueterie':function(n){return 'Briqueterie '+n;},
+    'Ferronnier':function(n){return 'Ferronnerie '+n;},
+    'Chantiers':function(){return 'Chantier '+pick(['Résidence Les Palmiers','Immeuble Akwaba','Villa Konan','Lotissement Angré']);},
+    'Quincaillerie':function(n){return 'Quincaillerie '+n;},
+    'Menuiserie':function(n){return 'Menuiserie '+n;},
+    'Peinture':function(n){return 'Peintre '+n;},
+    'GMS':function(){return pick(['Supermarché','Hypermarché'])+' '+pick(['Le Pivot','Central','du Plateau']);},
+    'Boutiques de quartier':function(){return 'Boutique chez '+pick(prenoms);},
+    'Boutiques de station-service':function(){return 'Boutique station '+pick(['du Carrefour','Express','du Plateau','Angré']);},
+    'Hôtel / restaurant':function(){return 'Hôtel '+pick(['Le Baobab','Les Palmiers','Akwaba','La Paix']);},
+    'Pharmacie':function(){return 'Pharmacie '+pick(['Espérance','du Carrefour','Saint-Paul']);},
+    'Commerce':function(n){return 'Ets '+n+' & Fils';},
+    'Agriculture':function(n){return 'Planteur '+n;},
+    'Autre':function(n){return 'Atelier '+n;}
+  };
+  var zones=[['220 Logements','Du carrefour Sodeci au carrefour principal',['220 Logements']],['Habitat – Millionnaire','Axe du marché',['Habitat','Millionnaire']],['Dioulakro – Kokrenou','Axe Nord',['Dioulakro','Kokrenou']],['N’Zuessy – Assabou','Carrefour principal',['N’Zuessy','Assabou']]];
+  var lieux=['Face à la pharmacie','Près de la station','Derrière le marché','Carrefour des feux','Sortie du quartier','À côté de l’église','Rue principale','En face du maquis'];
+  var obs={
+    commande:['Commande confirmée, livraison demain.','Paiement à la livraison.','Réassort après une première commande.'],
+    interesse:['Veut comparer les prix avant de décider.','Demande un devis pour la semaine prochaine.','Très intéressé par les tôles.'],
+    relance:['Absent, repasser en fin de semaine.','Attend la fin du mois pour commander.','Doit en parler à son associé.'],
+    refus:['A déjà un fournisseur.','Prix jugés trop élevés.','Pas de besoin pour le moment.']
+  };
+  function makeLines(dept){
+    var k=1+Math.floor(r()*3), L=[], used={};
+    for(var i=0;i<k;i++){
+      var p=pick(DEPT_PROD[dept]); if(used[p]) continue; used[p]=1;
+      var b=CATALOGUE[p];
+      L.push({p:p,q:1+Math.floor(r()*(b>=15000?6:b<1000?400:30)),pu:b});
+    }
+    return L;
+  }
+  var agents=[{n:'Constant',f:'Agent commercial'},{n:'Linda',f:'Agent commercial'}];
+  for(var off=6;off>=0;off--){
+    var date=addDays(today,-off);
+    agents.forEach(function(ag,ai){
+      var count = off===1 ? (ai===0?11:9) : off===0 ? (ai===0?4:3) : 4+Math.floor(r()*4);
+      var z = zones[(off+ai*2)%zones.length];
+      for(var i=0;i<count;i++){
+        var rr=r(), st = rr<.4?'commande':rr<.65?'interesse':rr<.85?'relance':'refus';
+        var sec=pick(SECTEURS), nom=pick(noms), dept=pick(DEPARTEMENTS), op, lignes=[], montant=0;
+        if(st==='commande'){
+          var x=r(); op = x<.4?'Vente cash':x<.65?'Vente à crédit':x<.8?'Livraison':'Recouvrement';
+          if(op==='Recouvrement'){ montant=(20+Math.floor(r()*230))*1000; }
+          else { lignes=makeLines(dept); montant=sumLines(lignes); }
+        } else { op = pick(['Prospection','Négociation','Suivi','Prospection']); }
+        var hh=8+Math.floor((i*28)/60)+(ai?1:0), mm=(i*28+ai*11)%60;
+        var heure=pad(Math.min(hh,18))+':'+pad(mm);
+        out.push({
+          id:uid(), date:date, heure:heure, ts:new Date(date+'T'+heure+':00').getTime(),
+          agent:ag.n, fonction:ag.f, zone:z[0], secteurGeo:z[1], quartier:(r()<.85?pick(z[2]):''),
+          client:naming[sec](nom), contact:'07 '+pad(Math.floor(r()*100))+' '+pad(Math.floor(r()*100))+' '+pad(Math.floor(r()*100))+' '+pad(Math.floor(r()*100)),
+          secteur:sec, departement:dept, operation:op, lignes:lignes, montant:montant,
+          localisation:pick(lieux), gps:null, statut:st,
+          relance:(st==='relance')?addDays(date,2+Math.floor(r()*6)):'',
+          observations:pick(obs[st])
+        });
+      }
+      if(off>=1 && !(off===2 && ai===1)){
+        var att=0; out.forEach(function(v){ if(v.date===date && v.agent===ag.n) att+=encaisse(v); });
+        var remis = (off===1 && ai===1) ? Math.max(0,att-5000) : att;
+        cl[date+'|'+ag.n]={date:date,agent:ag.n,remis:remis,note:(remis<att?'Écart à justifier avec le superviseur.':''),heure:'18:'+pad(10+ai*7),ts:new Date(date+'T18:'+pad(10+ai*7)+':00').getTime()};
+      }
+    });
+  }
+  return {visits:out,clotures:cl};
+}
+
+/* ---------- état ---------- */
+var prefs = store.get(K_P, null);
+var visits = store.get(K_V, null);
+var clotures = store.get(K_C, null);
+if(!prefs){ prefs={agent:'Constant',fonction:'Agent commercial',zone:'220 Logements',secteurGeo:'Du carrefour Sodeci au carrefour principal',demo:true}; }
+if(!visits || !clotures){ var dm=makeDemo(); visits=dm.visits; clotures=dm.clotures; prefs.demo=true; }
+visits.forEach(function(v){
+  if(!v.departement){ var l=(v.lignes||[]).filter(function(x){return x.p;})[0]; v.departement=(l&&PROD_DEPT[l.p])||prefs.departement||'Quincaillerie'; }
+});
+function deptOK(v){ return !ui.deptF || v.departement===ui.deptF; }
+function deptTable(list){
+  var rows=DEPARTEMENTS.map(function(d){ var l=list.filter(function(v){return v.departement===d;}), t=totals(l); return {d:d,n:l.length,ca:t.ca,enc:t.attendu}; });
+  return '<div class="scroll-x"><table class="t"><thead><tr><th>Département</th><th class="n">Visites</th><th class="n">Ventes</th><th class="n">Encaissé</th></tr></thead><tbody>'+
+    rows.map(function(x){return '<tr><td><b>'+esc(x.d)+'</b></td><td class="n">'+x.n+'</td><td class="n">'+money(x.ca)+'</td><td class="n">'+money(x.enc)+'</td></tr>';}).join('')+'</tbody></table></div>';
+}
+function saveAll(){ store.set(K_V,visits); store.set(K_P,prefs); store.set(K_C,clotures); }
+saveAll();
+
+var ui = { day:todayISO(), agentF:'', deptF:'', deptL:'', period:7, from:addDays(todayISO(),-6), to:todayISO(),
+           q:'', stF:'', agentL:'', dateL:'', opL:'', shown:40,
+           editId:null, modalId:null, confirmDel:false, confirmClear:false, confirmReset:false,
+           ficheAgent:'', ficheDate:todayISO(), clDate:todayISO(), clAgent:'', gps:null, items:[], montantManual:false };
+var cur = 'tableau';
+
+function agentsList(){
+  var s={}; ['Constant','Linda'].forEach(function(a){s[a]=1;});
+  if(prefs.agent) s[prefs.agent]=1;
+  visits.forEach(function(v){ s[v.agent]=1; });
+  return Object.keys(s).sort();
+}
+function zonesList(){ var s={}; visits.forEach(function(v){ if(v.zone) s[v.zone]=1; }); if(prefs.zone) s[prefs.zone]=1; return Object.keys(s).sort(); }
+function byTs(a,b){ return a.ts-b.ts; }
+function lineNo(v){
+  var same=visits.filter(function(x){return x.agent===v.agent && x.date===v.date;}).sort(byTs);
+  return same.findIndex(function(x){return x.id===v.id;})+1;
+}
+function openRelances(){
+  var last={};
+  visits.slice().sort(byTs).forEach(function(v){ last[v.client.toLowerCase()]=v; });
+  return Object.keys(last).map(function(k){return last[k];}).filter(function(v){return v.statut==='relance' && v.relance;}).sort(function(a,b){return a.relance<b.relance?-1:1;});
+}
+function range(){
+  var t=todayISO();
+  if(ui.period==='custom') return [ui.from<=ui.to?ui.from:ui.to, ui.from<=ui.to?ui.to:ui.from];
+  if(ui.period===0) return ['0000-01-01','9999-12-31'];
+  return [addDays(t,-(ui.period-1)), t];
+}
+function inPeriod(v){ var r=range(); return v.date>=r[0] && v.date<=r[1]; }
+function periodLabel(){
+  if(ui.period==='custom'){ var r=range(); return 'du '+fmtDate(r[0])+' au '+fmtDate(r[1]); }
+  if(ui.period===0) return 'depuis le début';
+  if(ui.period===1) return 'aujourd’hui';
+  return 'sur '+ui.period+' jours';
+}
+function pill(k){ var s=stat(k); return '<span class="pill" style="--s:var('+s.c+')">'+s.l+'</span>'; }
+function relLabel(d){
+  var n=diffDays(d,todayISO());
+  if(n<0) return '<span class="late">en retard de '+plural(-n,'jour','jours')+'</span>';
+  if(n===0) return '<b>aujourd’hui</b>';
+  if(n===1) return 'demain';
+  return 'dans '+n+' jours';
+}
+function ecartHtml(remis,attendu){
+  var e=remis-attendu;
+  if(e===0) return '<span class="ecart good">Aucun écart</span>';
+  return e<0 ? '<span class="ecart bad">Manque '+num(-e)+' FCFA</span>' : '<span class="ecart good">Excédent '+num(e)+' FCFA</span>';
+}
+function toast(msg){
+  var t=document.getElementById('toast'); t.textContent=msg; t.hidden=false;
+  clearTimeout(toast.tm); toast.tm=setTimeout(function(){ t.hidden=true; },2800);
+}
+
+/* ---------- routage ---------- */
+var ROUTES=['tableau','visites','cloture','fiche','nouvelle'];
+function route(){
+  var h=location.hash.slice(1);
+  cur = ROUTES.indexOf(h)>=0 ? h : 'tableau';
+  if(cur!=='nouvelle') ui.gps=null;
+  render(); window.scrollTo(0,0);
+}
+function render(){
+  document.querySelectorAll('.tabs a').forEach(function(a){
+    if(a.getAttribute('data-r')===cur) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
+  });
+  var who=document.getElementById('who');
+  who.innerHTML='<b>'+esc(prefs.agent||'Agent')+'</b>'+esc(prefs.zone||'');
+  var el=document.getElementById('view');
+  el.innerHTML = ({tableau:viewTableau,visites:viewVisites,cloture:viewCloture,fiche:viewFiche,nouvelle:viewForm})[cur]();
+  if(cur==='nouvelle') bindForm();
+  if(cur==='visites') renderList();
+  if(cur==='cloture') bindCloture();
+}
+
+/* ---------- tableau de bord ---------- */
+function viewTableau(){
+  var today=todayISO(), day=ui.day;
+  var dayList=visits.filter(function(v){return v.date===day && (!ui.agentF||v.agent===ui.agentF);}).sort(byTs);
+  var dt=totals(dayList);
+  var total=Math.max(LINES,dayList.length), cells='';
+  for(var i=0;i<total;i++){
+    var v=dayList[i];
+    cells += v
+      ? '<button class="cell on" style="--s:var('+stat(v.statut).c+')" data-open="'+v.id+'" title="'+esc(v.client)+'"><b>'+(i+1)+'</b><span>'+esc(v.client)+'</span></button>'
+      : '<div class="cell off" aria-hidden="true"><b>'+(i+1)+'</b></div>';
+  }
+  var counts={}; STATUTS.forEach(function(s){counts[s.k]=0;}); dayList.forEach(function(v){counts[v.statut]++;});
+  var legend=STATUTS.map(function(s){return '<span><i style="--s:var('+s.c+')"></i>'+s.l+' <b>'+counts[s.k]+'</b></span>';}).join('');
+
+  var pv=visits.filter(function(v){return inPeriod(v) && deptOK(v);}), pt=totals(pv);
+  var clients={}; pv.forEach(function(v){clients[v.client.toLowerCase()]=1;});
+  var rel=openRelances(), relSoon=rel.filter(function(v){return v.relance<=addDays(today,3);}).length;
+
+  var secs={}, zns={}, qts={}; pv.forEach(function(v){ secs[v.secteur]=(secs[v.secteur]||0)+1; zns[v.zone]=(zns[v.zone]||0)+1; if(v.quartier) qts[v.quartier]=(qts[v.quartier]||0)+1; });
+  function sorted(o){ return Object.keys(o).map(function(k){return [k,o[k]];}).sort(function(a,b){return b[1]-a[1];}); }
+  var prods=soldProducts(pv).slice(0,8).map(function(p){return [p.p,p.m];});
+  var ag=agentsList().map(function(a){
+    var l=pv.filter(function(v){return v.agent===a;}), t=totals(l);
+    return {a:a,n:l.length,ca:t.ca,enc:t.attendu};
+  }).filter(function(x){return x.n>0;}).sort(function(a,b){return b.ca-a.ca;});
+
+  // fin de journée du jour affiché
+  var dAgents=agentsList().filter(function(a){ return (!ui.agentF||a===ui.agentF) && visits.some(function(v){return v.date===day && v.agent===a;}); });
+  var fdj = dAgents.length ? '<div class="scroll-x"><table class="t"><thead><tr><th>Agent</th><th class="n">Ventes</th><th class="n">À remettre</th><th class="n">Remis</th><th>État</th></tr></thead><tbody>'+
+    dAgents.map(function(a){
+      var t=totals(visits.filter(function(v){return v.date===day && v.agent===a;})), c=clotures[day+'|'+a];
+      return '<tr><td><b>'+esc(a)+'</b></td><td class="n">'+money(t.ca)+'</td><td class="n">'+money(t.attendu)+'</td><td class="n">'+(c?money(c.remis):'–')+'</td>'+
+        '<td>'+(c?ecartHtml(c.remis,t.attendu):'<button class="btn small" data-cl="'+esc(a)+'">Clôturer</button>')+'</td></tr>';
+    }).join('')+'</tbody></table></div>' : '<div class="empty">Aucune visite ce jour-là.</div>';
+
+  return ''+
+  (prefs.demo ? '<div class="banner"><span>Données fictives de démonstration : les visites, montants et clôtures ci-dessous sont des exemples.</span>'+
+     (ui.confirmClear ? '<span class="row"><button class="btn small danger" data-act="clear-yes">Oui, tout effacer</button><button class="btn small" data-act="clear-no">Annuler</button></span>'
+                      : '<button class="btn small" data-act="clear">Repartir de zéro</button>')+'</div>' : '')+
+  '<section class="card" aria-labelledby="hFiche">'+
+    '<div class="sheet-head"><div><h2 id="hFiche">'+esc(fmtLong(day))+(day===today?' (aujourd’hui)':'')+'</h2>'+
+      '<p>'+plural(dayList.length,'visite','visites')+' sur les '+LINES+' lignes de la fiche du jour. Ventes du jour : <b>'+money(dt.ca)+'</b>, dont '+money(dt.attendu)+' à encaisser en espèces.</p></div>'+
+      '<div class="daynav">'+
+        '<button class="btn small" data-act="prev" aria-label="Jour précédent">‹</button>'+
+        '<input type="date" value="'+day+'" max="'+today+'" data-ctl="day" aria-label="Choisir un jour">'+
+        '<button class="btn small" data-act="next" aria-label="Jour suivant"'+(day>=today?' disabled':'')+'>›</button>'+
+        '<select data-ctl="agentF" aria-label="Agent"><option value="">Tous les agents</option>'+agentsList().map(function(a){return '<option'+(a===ui.agentF?' selected':'')+'>'+esc(a)+'</option>';}).join('')+'</select>'+
+      '</div></div>'+
+    (dayList.length===0 ? '<div class="empty"><b>Aucune visite ce jour-là</b>Ajoutez la première ligne de la fiche.<div style="margin-top:12px"><a class="btn accent" href="#nouvelle">Nouvelle visite</a></div></div>' : '')+
+    '<div class="grid20">'+cells+'</div><div class="legend">'+legend+'</div>'+
+  '</section>'+
+
+  '<section class="card" style="margin-top:14px"><h3>Fin de journée du '+fmtDate(day)+'</h3>'+fdj+'</section>'+
+
+  '<div class="row" style="justify-content:space-between;margin:22px 0 10px"><h2 style="font-size:20px">Résultats '+periodLabel()+'</h2>'+
+    '<div class="row"><select class="ctl" data-ctl="period" aria-label="Période">'+
+      [['1','Aujourd’hui'],['7','7 derniers jours'],['30','30 derniers jours'],['0','Tout'],['custom','Période choisie']].map(function(o){return '<option value="'+o[0]+'"'+(String(ui.period)===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>'+
+    '<select class="ctl" data-ctl="deptF" aria-label="Département"><option value="">Tous les départements</option>'+DEPARTEMENTS.map(function(d){return '<option'+(d===ui.deptF?' selected':'')+'>'+esc(d)+'</option>';}).join('')+'</select>'+
+    (ui.period==='custom' ? '<label class="hint" for="pf">du</label><input class="ctl" id="pf" type="date" data-ctl="from" value="'+ui.from+'" max="'+today+'"><label class="hint" for="pt">au</label><input class="ctl" id="pt" type="date" data-ctl="to" value="'+ui.to+'" max="'+today+'">' : '')+
+    '</div></div>'+
+  '<div class="strip">'+
+    '<div><strong>'+pt.n+'</strong><span>Visites</span><small>'+plural(Object.keys(clients).length,'client différent','clients différents')+'</small></div>'+
+    '<div class="hl"><strong>'+num(pt.ca)+'</strong><span>Total des ventes (FCFA)</span><small>cash et crédit, '+plural(pt.nCash+pt.nCredit,'vente','ventes')+'</small></div>'+
+    '<div><strong>'+num(pt.attendu)+'</strong><span>Encaissé (FCFA)</span><small>ventes cash et recouvrements</small></div>'+
+    '<div><strong>'+num(pt.cash)+'</strong><span>Ventes cash (FCFA)</span><small>'+plural(pt.nCash,'opération','opérations')+'</small></div>'+
+    '<div><strong>'+num(pt.credit)+'</strong><span>Ventes à crédit (FCFA)</span><small>'+plural(pt.nCredit,'opération','opérations')+'</small></div>'+
+    '<div><strong>'+num(pt.recouv)+'</strong><span>Recouvrements (FCFA)</span><small>'+plural(pt.nRecouv,'opération','opérations')+', '+relSoon+' relance'+(relSoon>1?'s':'')+' à faire</small></div>'+
+  '</div>'+
+
+  '<div class="grid two" style="margin-top:14px">'+
+    '<section class="card span2"><h3>Ventes et recouvrements par jour</h3>'+salesChart()+'</section>'+
+    '<section class="card span2"><h3>Visites par jour</h3>'+visitsChart()+'</section>'+
+    '<section class="card"><h3>Produits vendus (cash et crédit)</h3>'+(prods.length?barList(prods,function(n){return short(n)+' F';}):'<div class="empty">Aucun produit vendu sur la période.</div>')+'</section>'+
+    '<section class="card"><h3>Résultats par agent</h3>'+
+      (ag.length?'<div class="scroll-x"><table class="t"><thead><tr><th>Agent</th><th class="n">Visites</th><th class="n">Ventes</th><th class="n">Encaissé</th></tr></thead><tbody>'+
+        ag.map(function(x){return '<tr><td><b>'+esc(x.a)+'</b></td><td class="n">'+x.n+'</td><td class="n">'+money(x.ca)+'</td><td class="n">'+money(x.enc)+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">Pas encore de visites sur la période.</div>')+
+    '</section>'+
+    '<section class="card"><h3>Résultats par département</h3>'+(pv.length?deptTable(pv):'<div class="empty">Pas encore de visites sur la période.</div>')+'</section>'+
+    '<section class="card"><h3>Relances à faire</h3>'+
+      (rel.length ? '<ul class="remind">'+rel.slice(0,6).map(function(v){
+        return '<li><div><button class="btn small" style="border:0;padding:0;min-height:0;background:none;text-align:left" data-open="'+v.id+'"><b>'+esc(v.client)+'</b></button><small>'+relLabel(v.relance)+' – '+esc(v.agent)+'</small></div>'+
+          (v.contact?'<a class="btn small" href="tel:'+esc(v.contact.replace(/\s/g,''))+'">Appeler</a>':'')+'</li>';
+      }).join('')+'</ul>' : '<div class="empty">Aucune relance en attente.</div>')+
+    '</section>'+
+    '<section class="card"><h3>Visites par métier</h3>'+(pv.length?barList(sorted(secs)):'<div class="empty">Pas encore de visites.</div>')+'</section>'+
+    '<section class="card"><h3>Visites par quartier</h3>'+(Object.keys(qts).length?barList(sorted(qts)):'<div class="empty">Aucun quartier renseigné sur la période.</div>')+'</section>'+
+    '<section class="card"><h3>Visites par zone opérationnelle</h3>'+(pv.length?barList(sorted(zns)):'<div class="empty">Pas encore de visites.</div>')+'</section>'+
+  '</div>';
+}
+function barList(entries,fmt){
+  var max=Math.max.apply(null,entries.map(function(e){return e[1];}).concat([1]));
+  fmt=fmt||function(n){return n;};
+  return '<ul class="bars">'+entries.map(function(e){
+    return '<li><span class="bl" title="'+esc(e[0])+'">'+esc(e[0])+'</span><span class="bt"><i style="width:'+(e[1]/max*100)+'%"></i></span><span class="bn" style="min-width:54px;white-space:nowrap">'+fmt(e[1])+'</span></li>';
+  }).join('')+'</ul>';
+}
+function chartDays(){
+  var today=todayISO(), N, end=today, i, days=[];
+  if(ui.period==='custom'){ var r=range(); end=r[1]; N=Math.min(31,diffDays(r[1],r[0])+1); }
+  else N = ui.period===0 ? 14 : (ui.period===1 ? 7 : ui.period);
+  for(i=0;i<N;i++) days.push(addDays(end,-(N-1)+i));
+  return days;
+}
+function stackChart(days,series,valFn,what,fmtTop){
+  var N=days.length, data=days.map(function(d){
+    var o={d:d,t:0}; series.forEach(function(s){ o[s.k]=valFn(d,s.k); o.t+=o[s.k]; }); return o;
+  });
+  var max=Math.max.apply(null,data.map(function(o){return o.t;}).concat([1]));
+  var W=640,H=210,L=40,B=30,T=14, cw=(W-L-6)/N, bw=Math.min(40,cw*0.68), ph=H-B-T, svg='';
+  [0,0.5,1].forEach(function(f){
+    var y=T+ph-ph*f;
+    svg+='<line class="grid-l" x1="'+L+'" x2="'+(W-4)+'" y1="'+y+'" y2="'+y+'"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+fmtTop(max*f)+'</text>';
+  });
+  data.forEach(function(o,idx){
+    var x=L+idx*cw+(cw-bw)/2, y=T+ph;
+    series.forEach(function(s){
+      var h=o[s.k]/max*ph; if(!h) return;
+      y-=h; svg+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+h+'" rx="2" style="fill:var('+s.c+')"/>';
+    });
+    if(N<=14 && o.t) svg+='<text x="'+(x+bw/2)+'" y="'+(y-4)+'" text-anchor="middle" style="fill:var(--ink);font-weight:600">'+fmtTop(o.t)+'</text>';
+    if(N<=14 || idx%5===0 || idx===N-1){
+      var dt=new Date(o.d+'T12:00:00'), lab = N<=7 ? dt.toLocaleDateString('fr-FR',{weekday:'short'})+' '+dt.getDate() : pad(dt.getDate())+'/'+pad(dt.getMonth()+1);
+      svg+='<text x="'+(x+bw/2)+'" y="'+(H-10)+'" text-anchor="middle">'+lab+'</text>';
+    }
+  });
+  var tot=data.reduce(function(a,o){return a+o.t;},0);
+  return '<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Histogramme : '+what+', total '+fmtTop(tot)+' sur '+N+' jours">'+svg+'</svg>'+
+    '<div class="legend">'+series.map(function(s){return '<span><i style="--s:var('+s.c+')"></i>'+s.l+'</span>';}).join('')+'</div>';
+}
+function visitsChart(){
+  return stackChart(chartDays(),STATUTS,function(d,k){ return visits.filter(function(v){return v.date===d && v.statut===k && deptOK(v);}).length; },'visites',function(n){return String(Math.round(n));});
+}
+function salesChart(){
+  var series=[{k:'cash',l:'Ventes cash',c:'--c-commande'},{k:'credit',l:'Ventes à crédit',c:'--c-relance'},{k:'recouv',l:'Recouvrements',c:'--c-interesse'}];
+  return stackChart(chartDays(),series,function(d,k){
+    var t=totals(visits.filter(function(v){return v.date===d && deptOK(v);})); return t[k];
+  },'ventes et recouvrements en FCFA',short);
+}
+
+/* ---------- liste des visites ---------- */
+function viewVisites(){
+  return ''+
+  '<div class="view-title"><div><h2>Toutes les visites</h2><p>Recherchez, filtrez et rouvrez n’importe quelle visite.</p></div></div>'+
+  '<div class="filters">'+
+    '<input class="ctl" type="search" id="q" placeholder="Rechercher un client, un contact, un lieu…" value="'+esc(ui.q)+'" aria-label="Rechercher">'+
+    '<select class="ctl" data-ctl="agentL" aria-label="Agent"><option value="">Tous les agents</option>'+agentsList().map(function(a){return '<option'+(a===ui.agentL?' selected':'')+'>'+esc(a)+'</option>';}).join('')+'</select>'+
+    '<select class="ctl" data-ctl="deptL" aria-label="Département"><option value="">Tous les départements</option>'+DEPARTEMENTS.map(function(a){return '<option'+(a===ui.deptL?' selected':'')+'>'+esc(a)+'</option>';}).join('')+'</select>'+
+    '<select class="ctl" data-ctl="opL" aria-label="Opération"><option value="">Toutes les opérations</option>'+OPS.map(function(a){return '<option'+(a===ui.opL?' selected':'')+'>'+esc(a)+'</option>';}).join('')+'</select>'+
+    '<input class="ctl" type="date" data-ctl="dateL" value="'+esc(ui.dateL)+'" aria-label="Filtrer par jour">'+
+  '</div>'+
+  '<div class="chips" style="margin-bottom:14px"><button class="fchip" aria-pressed="'+(ui.stF===''?'true':'false')+'" data-st="">Tous</button>'+
+    STATUTS.map(function(s){return '<button class="fchip" aria-pressed="'+(ui.stF===s.k?'true':'false')+'" data-st="'+s.k+'">'+s.l+'</button>';}).join('')+'</div>'+
+  '<div id="listOut"></div>'+
+  '<div class="card" style="margin-top:24px"><h3>Données de démonstration</h3><p class="hint" style="margin:0 0 10px">Remplace toutes les visites et clôtures enregistrées sur cet appareil par un jeu d’exemples.</p>'+
+    (ui.confirmReset ? '<div class="row"><button class="btn small danger" data-act="reset-yes">Oui, tout remplacer</button><button class="btn small" data-act="reset-no">Annuler</button></div>'
+                     : '<button class="btn small" data-act="reset">Recharger la démo</button>')+'</div>';
+}
+function filtered(){
+  var q=ui.q.trim().toLowerCase();
+  return visits.filter(function(v){
+    if(ui.stF && v.statut!==ui.stF) return false;
+    if(ui.agentL && v.agent!==ui.agentL) return false;
+    if(ui.opL && v.operation!==ui.opL) return false;
+    if(ui.deptL && v.departement!==ui.deptL) return false;
+    if(ui.dateL && v.date!==ui.dateL) return false;
+    if(q){ var hay=(v.client+' '+(v.departement||'')+' '+(v.quartier||'')+' '+v.contact+' '+v.localisation+' '+v.secteur+' '+lignesText(v)+' '+v.zone+' '+v.observations).toLowerCase(); if(hay.indexOf(q)<0) return false; }
+    return true;
+  }).sort(function(a,b){return b.ts-a.ts;});
+}
+function renderList(){
+  var out=document.getElementById('listOut'); if(!out) return;
+  var list=filtered(), shown=list.slice(0,ui.shown);
+  if(!list.length){ out.innerHTML='<div class="card empty"><b>Aucune visite trouvée</b>Modifiez la recherche ou les filtres, ou ajoutez une visite.</div>'; return; }
+  var t=totals(list);
+  out.innerHTML='<p class="hint" style="margin:0 0 8px">'+plural(list.length,'visite','visites')+(t.ca||t.recouv?', ventes '+num(t.ca)+' FCFA, recouvrements '+num(t.recouv)+' FCFA':'')+'</p><div class="vlist">'+shown.map(function(v){
+    return '<button class="vrow" style="--s:var('+stat(v.statut).c+')" data-open="'+v.id+'">'+
+      '<span class="l1"><strong>'+esc(v.client)+'</strong>'+pill(v.statut)+'</span>'+
+      '<span class="l2">'+esc([v.quartier,v.localisation].filter(Boolean).join(', ')||'Lieu non précisé')+'</span>'+
+      '<span class="l3"><span class="chip">'+esc(v.departement||'')+'</span><span class="chip">'+esc(v.secteur)+'</span><span class="chip">'+esc(v.operation)+'</span>'+(v.montant?'<span class="chip" style="color:var(--ink);font-weight:600">'+num(v.montant)+' FCFA</span>':'')+'<span>'+esc(v.agent)+', le '+fmtDate(v.date)+' à '+esc(v.heure||'')+'</span></span></button>';
+  }).join('')+'</div>'+(list.length>shown.length?'<div style="text-align:center;margin-top:14px"><button class="btn" data-act="more">Afficher plus de visites</button></div>':'');
+}
+
+/* ---------- fenêtre de détail ---------- */
+function openModal(id){
+  var v=visits.filter(function(x){return x.id===id;})[0]; if(!v) return;
+  ui.modalId=id; ui.confirmDel=false; drawModal();
+}
+function drawModal(){
+  var layer=document.getElementById('layer'), v=visits.filter(function(x){return x.id===ui.modalId;})[0];
+  if(!v){ layer.innerHTML=''; return; }
+  function row(k,val){ return val?'<dt>'+k+'</dt><dd>'+val+'</dd>':''; }
+  var L=(v.lignes||[]).filter(function(l){return l.p;});
+  var prod = L.length ? '<div class="scroll-x"><table class="t"><thead><tr><th>Produit</th><th class="n">Qté</th><th class="n">Prix unitaire</th><th class="n">Montant</th></tr></thead><tbody>'+
+    L.map(function(l){return '<tr><td>'+esc(l.p)+'</td><td class="n">'+num(l.q)+'</td><td class="n">'+num(l.pu)+'</td><td class="n">'+num((+l.q||0)*(+l.pu||0))+'</td></tr>';}).join('')+'</tbody></table></div>' : '';
+  layer.innerHTML='<div class="overlay" data-act="close"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mT">'+
+    '<div class="row" style="justify-content:space-between;align-items:flex-start"><h3 id="mT">'+esc(v.client)+'</h3>'+pill(v.statut)+'</div>'+
+    '<dl class="kv">'+
+      row('Ligne de la fiche','n° '+lineNo(v)+' du '+fmtDate(v.date)+', '+esc(v.agent))+
+      row('Heure',esc(v.heure||''))+
+      row('Contact',v.contact?'<a href="tel:'+esc(v.contact.replace(/\s/g,''))+'">'+esc(v.contact)+'</a>':'')+
+      row('Département',esc(v.departement))+
+      row('Métier',esc(v.secteur))+
+      row('Opération',esc(v.operation))+
+      row(v.operation==='Recouvrement'?'Montant recouvré':'Montant',v.montant?money(v.montant):'')+
+      row('Quartier',esc(v.quartier))+
+      row('Localisation',esc(v.localisation))+
+      row('Position GPS',v.gps?esc(v.gps.lat.toFixed(5)+', '+v.gps.lng.toFixed(5)):'')+
+      row('Zone',esc(v.zone))+
+      row('Secteur couvert',esc(v.secteurGeo))+
+      row('Relance prévue',v.relance?fmtDate(v.relance)+' ('+relLabel(v.relance)+')':'')+
+      row('Observations',esc(v.observations))+
+    '</dl>'+prod+
+    '<div class="row" style="justify-content:space-between;margin-top:14px">'+
+      '<div class="row"><button class="btn primary" data-edit="'+v.id+'">Modifier</button>'+
+        (ui.confirmDel?'<button class="btn danger" data-act="del-yes">Confirmer la suppression</button>':'<button class="btn danger" data-act="del">Supprimer</button>')+'</div>'+
+      '<button class="btn" data-act="close-btn">Fermer</button></div>'+
+  '</div></div>';
+  var f=layer.querySelector('.btn.primary'); if(f) f.focus();
+}
+function closeModal(){ ui.modalId=null; ui.confirmDel=false; document.getElementById('layer').innerHTML=''; }
+
+/* ---------- formulaire ---------- */
+function viewForm(){
+  var ed = ui.editId ? visits.filter(function(v){return v.id===ui.editId;})[0] : null;
+  if(ui.editId && !ed) ui.editId=null;
+  var d = ed || {date:todayISO(), agent:prefs.agent, fonction:prefs.fonction, zone:prefs.zone, secteurGeo:prefs.secteurGeo, client:'', contact:'', secteur:'Quincaillerie', operation:'Prospection', departement:prefs.departement||'Quincaillerie', localisation:'', statut:'interesse', relance:'', observations:'', gps:null, montant:0};
+  var n = ed ? lineNo(ed) : visits.filter(function(v){return v.agent===d.agent && v.date===d.date;}).length+1;
+  function opts(a,sel){ return a.map(function(x){return '<option'+(x===sel?' selected':'')+'>'+esc(x)+'</option>';}).join(''); }
+  return ''+
+  '<div class="view-title"><div><h2>'+(ed?'Modifier la visite':'Nouvelle visite')+'</h2><p>Les champs reprennent la fiche papier. L’en-tête est mémorisé d’une visite à l’autre.</p></div>'+
+    '<span class="linechip" id="lineChip">Ligne n° '+n+' sur '+LINES+'</span></div>'+
+  '<form id="f" class="stack" autocomplete="off" novalidate>'+
+    '<section class="card"><h3 class="sect-t">En-tête de la fiche</h3><div class="fgrid c2">'+
+      '<div class="field"><label for="agent">Nom de l’agent</label><input id="agent" list="dlAgents" value="'+esc(d.agent)+'" required></div>'+
+      '<div class="field"><label for="fonction">Fonction</label><input id="fonction" value="'+esc(d.fonction)+'"></div>'+
+      '<div class="field"><label for="date">Date</label><input id="date" type="date" value="'+esc(d.date)+'" max="'+todayISO()+'" required></div>'+
+      '<div class="field"><label for="departement">Département (pour le compte de)</label><select id="departement">'+opts(DEPARTEMENTS,d.departement||prefs.departement||'Quincaillerie')+'</select></div>'+
+      '<div class="field"><label for="zone">Zone opérationnelle</label><input id="zone" list="dlZones" value="'+esc(d.zone)+'"></div>'+
+      '<div class="field"><label for="secteurGeo">Secteur couvert</label><input id="secteurGeo" value="'+esc(d.secteurGeo)+'" placeholder="Ex. du carrefour Sodeci au carrefour principal"></div>'+
+    '</div></section>'+
+    '<section class="card"><h3 class="sect-t">Client visité</h3><div class="fgrid c2">'+
+      '<div class="field"><label for="client">Nom du client</label><input id="client" value="'+esc(d.client)+'" required></div>'+
+      '<div class="field"><label for="contact">Contact</label><input id="contact" type="tel" inputmode="tel" value="'+esc(d.contact)+'" placeholder="07 00 00 00 00"></div>'+
+      '<div class="field"><label for="secteur">Métier du client</label><select id="secteur">'+opts(SECTEURS,d.secteur)+'</select></div>'+
+      '<div class="field"><label for="operation">Opération</label><select id="operation">'+opts(OPS,d.operation)+'</select></div>'+
+      '<div class="field" style="grid-column:1/-1"><label for="quartier">Quartier</label><input id="quartier" list="dlQuartiers" required value="'+esc(d.quartier||'')+'" placeholder="Choisir dans la liste ou saisir un autre quartier"><span class="hint">Choisissez un quartier dans la liste, ou saisissez-le s’il n’y figure pas.</span></div>'+
+      '<div class="field" style="grid-column:1/-1"><label for="localisation">Localisation</label>'+
+        '<div class="row" style="flex-wrap:nowrap"><input id="localisation" value="'+esc(d.localisation)+'" placeholder="Ex. face à la pharmacie, carrefour des feux" style="flex:1"><button type="button" class="btn" id="gpsBtn">Ma position</button></div>'+
+        '<span class="hint" id="gpsOut">'+(d.gps?'Position enregistrée : '+d.gps.lat.toFixed(5)+', '+d.gps.lng.toFixed(5):'La position GPS est facultative.')+'</span></div>'+
+    '</div></section>'+
+    '<section class="card" id="moneyCard"><h3 class="sect-t" id="moneyT">Produits vendus et montant</h3>'+
+      '<div id="itemsWrap"><div id="items"></div><button type="button" class="btn small" id="addItem">Ajouter un produit</button></div>'+
+      '<div class="field" style="margin-top:12px"><label for="montant" id="montantL">Montant total (FCFA)</label><input id="montant" class="amt" type="text" inputmode="numeric" autocomplete="off" value="'+(d.montant?num(d.montant):'')+'"></div>'+
+      '<p class="hint" style="margin:8px 0 0" id="montantH">Le montant se calcule à partir des produits. Vous pouvez le corriger à la main.</p>'+
+    '</section>'+
+    '<section class="card"><h3 class="sect-t">Résultat de la visite</h3>'+
+      '<fieldset class="field"><legend>Statut</legend><div class="seg">'+
+        STATUTS.map(function(s){return '<label style="--s:var('+s.c+')"><input type="radio" name="statut" value="'+s.k+'"'+(d.statut===s.k?' checked':'')+'><i></i>'+s.l+'</label>';}).join('')+
+      '</div></fieldset>'+
+      '<div class="fgrid c2" style="margin-top:12px">'+
+        '<div class="field" id="relWrap"'+(d.statut==='relance'?'':' hidden')+'><label for="relance">Date de relance</label><input id="relance" type="date" value="'+esc(d.relance)+'"></div>'+
+        '<div class="field" style="grid-column:1/-1"><label for="observations">Observations</label><textarea id="observations" placeholder="Ce qu’il faut retenir de la visite">'+esc(d.observations)+'</textarea></div>'+
+      '</div></section>'+
+    '<div class="row"><button type="submit" class="btn primary block" style="flex:1">'+(ed?'Enregistrer les modifications':'Enregistrer la visite')+'</button>'+
+      (ed?'<button type="button" class="btn block" id="cancelEdit" style="flex:0 0 auto;width:auto">Annuler</button>':'')+'</div>'+
+    '<p class="hint" id="err" role="alert" style="color:var(--accent);margin:0" hidden></p>'+
+  '</form>'+
+  '<datalist id="dlAgents">'+agentsList().map(function(a){return '<option value="'+esc(a)+'">';}).join('')+'</datalist>'+
+  '<datalist id="dlZones">'+zonesList().map(function(a){return '<option value="'+esc(a)+'">';}).join('')+'</datalist>'+
+  '<datalist id="dlProduits">'+PRODUITS.map(function(a){return '<option value="'+esc(a)+'">';}).join('')+'</datalist>'+
+  '<datalist id="dlQuartiers">'+QUARTIERS.map(function(a){return '<option value="'+esc(a)+'">';}).join('')+'</datalist>';
+}
+function itemRow(it,i){
+  return '<div class="item" data-i="'+i+'">'+
+    '<input class="ip" list="dlProduits" placeholder="Produit" aria-label="Produit" value="'+esc(it.p)+'">'+
+    '<input class="iq" type="number" inputmode="decimal" min="0" step="any" placeholder="Quantité" aria-label="Quantité" value="'+esc(it.q)+'">'+
+    '<input class="iu amt" type="text" inputmode="numeric" autocomplete="off" placeholder="Prix unitaire" aria-label="Prix unitaire en FCFA" value="'+(it.pu===''||it.pu==null?'':num(it.pu))+'">'+
+    '<span class="tot"><span class="money">'+num((+it.q||0)*(+it.pu||0))+' FCFA</span></span>'+
+    '<button type="button" class="btn small rm" data-rm="'+i+'" aria-label="Retirer ce produit">Retirer</button></div>';
+}
+function bindForm(){
+  var f=document.getElementById('f'); if(!f) return;
+  var ed = ui.editId ? visits.filter(function(v){return v.id===ui.editId;})[0] : null;
+  if(ed) ui.gps = ed.gps || null;
+  ui.items = (ed && ed.lignes && ed.lignes.length) ? ed.lignes.map(function(l){return {p:l.p,q:l.q,pu:l.pu};}) : [{p:'',q:'',pu:''}];
+  ui.montantManual = ed ? (sumLines(ed.lignes)!==(ed.montant||0)) : false;
+  function g(id){ return document.getElementById(id).value.trim(); }
+  function drawItems(){ document.getElementById('items').innerHTML=ui.items.map(itemRow).join(''); }
+  function recalc(){
+    if(ui.montantManual) return;
+    var s=sumLines(ui.items); document.getElementById('montant').value = s?num(s):'';
+  }
+  function applyOp(fromChange){
+    var op=g('operation'), money=isMoneyOp(op);
+    document.getElementById('moneyCard').hidden=!money;
+    document.getElementById('itemsWrap').hidden=(op==='Recouvrement');
+    document.getElementById('montantL').textContent = op==='Recouvrement'?'Montant recouvré (FCFA)':op==='Livraison'?'Valeur livrée (FCFA)':'Montant total (FCFA)';
+    document.getElementById('moneyT').textContent = op==='Recouvrement'?'Montant recouvré':op==='Livraison'?'Produits livrés et valeur':'Produits vendus et montant';
+    document.getElementById('montantH').textContent = op==='Recouvrement'?'Saisissez la somme encaissée auprès du client.':'Le montant se calcule à partir des produits. Vous pouvez le corriger à la main.';
+    if(fromChange && money && f.statut.value!=='commande'){ f.querySelector('input[name=statut][value=commande]').checked=true; document.getElementById('relWrap').hidden=true; }
+  }
+  function refreshChip(){
+    if(ed) return;
+    var n=visits.filter(function(v){return v.agent===g('agent') && v.date===g('date');}).length+1;
+    document.getElementById('lineChip').textContent='Ligne n° '+n+' sur '+LINES;
+  }
+  function fillProd(){ var d=g('departement'); document.getElementById('dlProduits').innerHTML=(DEPT_PROD[d]||PRODUITS).map(function(a){return '<option value="'+esc(a)+'">';}).join(''); }
+  drawItems(); applyOp(false); fillProd();
+  document.getElementById('departement').addEventListener('change',fillProd);
+  document.getElementById('operation').addEventListener('change',function(){ applyOp(true); });
+  document.getElementById('agent').addEventListener('input',refreshChip);
+  document.getElementById('date').addEventListener('input',refreshChip);
+  document.getElementById('montant').addEventListener('input',function(){ ui.montantManual = true; });
+  document.getElementById('addItem').addEventListener('click',function(){ ui.items.push({p:'',q:'',pu:''}); drawItems(); var r=document.querySelectorAll('#items .ip'); r[r.length-1].focus(); });
+  var box=document.getElementById('items');
+  box.addEventListener('click',function(e){
+    var b=e.target.closest('[data-rm]'); if(!b) return;
+    ui.items.splice(+b.getAttribute('data-rm'),1); if(!ui.items.length) ui.items.push({p:'',q:'',pu:''});
+    ui.montantManual=false; drawItems(); recalc();
+  });
+  box.addEventListener('input',function(e){
+    var row=e.target.closest('.item'); if(!row) return;
+    var it=ui.items[+row.getAttribute('data-i')]; if(!it) return;
+    if(e.target.classList.contains('ip')){
+      it.p=e.target.value;
+      if(CATALOGUE[it.p] && !(+it.pu)){ it.pu=CATALOGUE[it.p]; row.querySelector('.iu').value=num(it.pu); }
+    }
+    if(e.target.classList.contains('iq')) it.q=e.target.value;
+    if(e.target.classList.contains('iu')) it.pu=digits(e.target.value);
+    row.querySelector('.tot .money').textContent=num((+it.q||0)*(+it.pu||0))+' FCFA';
+    ui.montantManual=false; recalc();
+  });
+  f.querySelectorAll('input[name=statut]').forEach(function(r){
+    r.addEventListener('change',function(){ document.getElementById('relWrap').hidden = f.statut.value!=='relance'; });
+  });
+  document.getElementById('gpsBtn').addEventListener('click',function(){
+    var out=document.getElementById('gpsOut');
+    if(!navigator.geolocation){ out.textContent='La géolocalisation n’est pas disponible sur cet appareil. Saisissez le lieu à la main.'; return; }
+    out.textContent='Recherche de la position…';
+    navigator.geolocation.getCurrentPosition(function(p){
+      ui.gps={lat:p.coords.latitude,lng:p.coords.longitude};
+      out.textContent='Position enregistrée : '+ui.gps.lat.toFixed(5)+', '+ui.gps.lng.toFixed(5)+' (précision environ '+Math.round(p.coords.accuracy)+' m)';
+    },function(){
+      out.textContent='Position indisponible. Autorisez la localisation ou saisissez le lieu à la main.';
+    },{enableHighAccuracy:true,timeout:10000});
+  });
+  var ce=document.getElementById('cancelEdit');
+  if(ce) ce.addEventListener('click',function(){ ui.editId=null; location.hash='#visites'; });
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var err=document.getElementById('err'); err.hidden=true;
+    function fail(msg,id){ err.textContent=msg; err.hidden=false; var el=document.getElementById(id); if(el) el.focus(); }
+    if(!g('client')) return fail('Saisissez le nom du client pour enregistrer la visite.','client');
+    if(!g('agent')) return fail('Saisissez le nom de l’agent.','agent');
+    if(!g('quartier')) return fail('Choisissez le quartier dans la liste, ou saisissez-le s’il n’y figure pas.','quartier');
+    var date=g('date')||todayISO(), now=new Date(), statut=f.statut.value, op=g('operation');
+    if(statut==='relance' && !g('relance')) return fail('Choisissez la date de relance pour un client à relancer.','relance');
+    var lignes=[], montant=0;
+    if(isMoneyOp(op)){
+      if(op!=='Recouvrement') lignes=ui.items.filter(function(l){return l.p && (+l.q)>0;}).map(function(l){return {p:l.p.trim(),q:+l.q,pu:+l.pu||0};});
+      montant=int(g('montant'));
+      if(montant<=0 && op!=='Livraison') return fail(op==='Recouvrement'?'Saisissez le montant recouvré.':'Saisissez les produits vendus ou le montant de la vente.','montant');
+    }
+    var hhmm=pad(now.getHours())+':'+pad(now.getMinutes());
+    var rec={
+      id:ed?ed.id:uid(), date:date,
+      heure:ed?ed.heure:hhmm,
+      ts:ed?(ed.date===date?ed.ts:new Date(date+'T'+(ed.heure||hhmm)+':00').getTime()):new Date(date+'T'+hhmm+':'+pad(now.getSeconds())).getTime(),
+      agent:g('agent'), fonction:g('fonction'), zone:g('zone'), secteurGeo:g('secteurGeo'),
+      client:g('client'), contact:g('contact'), secteur:g('secteur'), departement:g('departement'), operation:op,
+      lignes:lignes, montant:montant, quartier:g('quartier'), localisation:g('localisation'), gps:ui.gps||null,
+      statut:statut, relance:statut==='relance'?g('relance'):'', observations:g('observations')
+    };
+    prefs.departement=rec.departement; prefs.agent=rec.agent; prefs.fonction=rec.fonction; prefs.zone=rec.zone; prefs.secteurGeo=rec.secteurGeo;
+    if(ed){
+      visits=visits.map(function(v){return v.id===ed.id?rec:v;});
+      ui.editId=null; saveAll(); toast('Visite modifiée'); location.hash='#visites'; return;
+    }
+    visits.push(rec); saveAll(); ui.gps=null;
+    toast('Visite enregistrée : ligne n° '+lineNo(rec)+' de la fiche'+(montant?', '+num(montant)+' FCFA':''));
+    ui.day=date; ui.clDate=date; ui.clAgent=rec.agent;
+    render();
+    var c=document.getElementById('client'); if(c) c.focus();
+    window.scrollTo(0,0);
+  });
+}
+
+/* ---------- fin de journée ---------- */
+function clAgentNow(){ return ui.clAgent || prefs.agent || agentsList()[0]; }
+function viewCloture(){
+  var date=ui.clDate||todayISO(), agent=clAgentNow();
+  var list=visits.filter(function(v){return v.date===date && v.agent===agent;}).sort(byTs);
+  var t=totals(list), c=clotures[date+'|'+agent], prods=soldProducts(list);
+  var ops=list.filter(function(v){return isMoneyOp(v.operation) && v.montant;});
+  return ''+
+  '<div class="view-title"><div><h2>Fin de journée</h2><p>Les valeurs de la journée d’un agent, et la remise des espèces au superviseur.</p></div></div>'+
+  '<div class="filters">'+
+    '<input class="ctl" type="date" data-ctl="clDate" value="'+esc(date)+'" max="'+todayISO()+'" aria-label="Jour à clôturer">'+
+    '<select class="ctl" data-ctl="clAgent" aria-label="Agent">'+agentsList().map(function(a){return '<option'+(a===agent?' selected':'')+'>'+esc(a)+'</option>';}).join('')+'</select>'+
+  '</div>'+
+  '<div class="strip">'+
+    '<div><strong>'+t.n+'</strong><span>Visites</span><small>'+esc(fmtDate(date))+', '+esc(agent)+'</small></div>'+
+    '<div class="hl"><strong>'+num(t.ca)+'</strong><span>Total des ventes (FCFA)</span><small>cash et crédit</small></div>'+
+    '<div class="hl"><strong>'+num(t.attendu)+'</strong><span>Espèces à remettre (FCFA)</span><small>ventes cash et recouvrements</small></div>'+
+    '<div><strong>'+num(t.cash)+'</strong><span>Ventes cash (FCFA)</span><small>'+plural(t.nCash,'opération','opérations')+'</small></div>'+
+    '<div><strong>'+num(t.credit)+'</strong><span>Ventes à crédit (FCFA)</span><small>'+plural(t.nCredit,'opération','opérations')+'</small></div>'+
+    '<div><strong>'+num(t.recouv)+'</strong><span>Recouvrements (FCFA)</span><small>'+plural(t.nRecouv,'opération','opérations')+', '+plural(t.nLivre,'livraison','livraisons')+' ('+num(t.livre)+' FCFA)</small></div>'+
+  '</div>'+
+  '<div class="grid two" style="margin-top:14px">'+
+    '<section class="card"><h3>'+(c?'Journée clôturée à '+esc(c.heure||'')+'':'Clôturer la journée')+'</h3>'+
+      (list.length===0 ? '<div class="empty">Aucune visite pour cet agent à cette date.</div>' :
+      '<form id="cf" class="stack" novalidate>'+
+        '<div class="field"><label for="remis">Espèces remises (FCFA)</label><input id="remis" class="amt" type="text" inputmode="numeric" autocomplete="off" value="'+num(c?c.remis:t.attendu)+'"></div>'+
+        '<p style="margin:0">À remettre : '+money(t.attendu)+'. <span id="ecartOut">'+ecartHtml(c?c.remis:t.attendu,t.attendu)+'</span></p>'+
+        '<div class="field"><label for="note">Observations de fin de journée</label><textarea id="note" placeholder="Ex. écart expliqué, client à revoir demain">'+esc(c?c.note:'')+'</textarea></div>'+
+        '<button class="btn primary block" type="submit">'+(c?'Mettre à jour la clôture':'Clôturer la journée')+'</button>'+
+      '</form>')+
+    '</section>'+
+    '<section class="card"><h3>Produits vendus ce jour</h3>'+
+      (prods.length?'<div class="scroll-x"><table class="t"><thead><tr><th>Produit</th><th class="n">Quantité</th><th class="n">Montant</th></tr></thead><tbody>'+
+        prods.map(function(p){return '<tr><td>'+esc(p.p)+'</td><td class="n">'+num(p.q)+'</td><td class="n">'+money(p.m)+'</td></tr>';}).join('')+
+        '</tbody><tfoot><tr><td>Total</td><td></td><td class="n">'+money(prods.reduce(function(a,p){return a+p.m;},0))+'</td></tr></tfoot></table></div>':'<div class="empty">Aucun produit vendu ce jour-là.</div>')+
+    '</section>'+
+    '<section class="card span2"><h3>Ventes par département</h3>'+(list.length?deptTable(list):'<div class="empty">Aucune visite ce jour-là.</div>')+'</section>'+
+    '<section class="card span2"><h3>Détail des opérations du jour</h3>'+
+      (ops.length?'<div class="scroll-x"><table class="t"><thead><tr><th>Client</th><th>Département</th><th>Opération</th><th>Produits</th><th class="n">Montant</th></tr></thead><tbody>'+
+        ops.map(function(v){return '<tr><td><button class="btn small" style="border:0;padding:0;min-height:0;background:none;text-align:left" data-open="'+v.id+'"><b>'+esc(v.client)+'</b></button></td><td>'+esc(v.departement||'')+'</td><td>'+esc(v.operation)+'</td><td>'+esc(lignesText(v)||'–')+'</td><td class="n">'+money(v.montant)+'</td></tr>';}).join('')+'</tbody></table></div>':'<div class="empty">Aucune vente, livraison ou recouvrement ce jour-là.</div>')+
+    '</section>'+
+  '</div>';
+}
+function bindCloture(){
+  var r=document.getElementById('remis'); if(!r) return;
+  var date=ui.clDate||todayISO(), agent=clAgentNow();
+  var t=totals(visits.filter(function(v){return v.date===date && v.agent===agent;}));
+  r.addEventListener('input',function(){ document.getElementById('ecartOut').innerHTML=ecartHtml(int(r.value),t.attendu); });
+  document.getElementById('cf').addEventListener('submit',function(e){
+    e.preventDefault();
+    var now=new Date();
+    clotures[date+'|'+agent]={date:date,agent:agent,remis:int(r.value),note:document.getElementById('note').value.trim(),heure:pad(now.getHours())+':'+pad(now.getMinutes()),ts:now.getTime()};
+    saveAll(); render(); toast('Journée clôturée pour '+agent);
+  });
+}
+
+/* ---------- fiche papier ---------- */
+function ficheData(){
+  return visits.filter(function(v){return v.date===ui.ficheDate && (!ui.ficheAgent||v.agent===ui.ficheAgent);}).sort(byTs);
+}
+function viewFiche(){
+  var list=ficheData(), rows='', total=Math.max(LINES,list.length), i, t=totals(list);
+  for(i=0;i<total;i++){
+    var v=list[i];
+    rows+='<tr><td>'+(i+1)+'</td>'+(v?
+      '<td>'+esc(v.client)+'</td><td>'+esc(v.contact)+'</td><td>'+esc(v.secteur)+'</td><td>'+esc(v.operation)+'</td><td>'+esc(lignesText(v))+'</td><td style="text-align:right;white-space:nowrap">'+(v.montant?num(v.montant):'')+'</td><td>'+esc([v.quartier,v.localisation].filter(Boolean).join(', '))+'</td><td>'+esc([stat(v.statut).l,v.observations].filter(Boolean).join(' : '))+'</td>'
+      :'<td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>')+'</tr>';
+  }
+  var ag = ui.ficheAgent || list.map(function(v){return v.agent;}).filter(function(a,i,arr){return arr.indexOf(a)===i;}).join(' et ');
+  var first=list[0]||{}, c = ui.ficheAgent ? clotures[ui.ficheDate+'|'+ui.ficheAgent] : null;
+  return ''+
+  '<div class="view-title noprint"><div><h2>Fiche papier</h2><p>La fiche de visite terrain générée automatiquement, avec les montants et les valeurs de fin de journée.</p></div></div>'+
+  '<div class="filters noprint">'+
+    '<input class="ctl" type="date" data-ctl="ficheDate" value="'+esc(ui.ficheDate)+'" max="'+todayISO()+'" aria-label="Jour de la fiche">'+
+    '<select class="ctl" data-ctl="ficheAgent" aria-label="Agent"><option value="">Tous les agents</option>'+agentsList().map(function(a){return '<option'+(a===ui.ficheAgent?' selected':'')+'>'+esc(a)+'</option>';}).join('')+'</select>'+
+    '<button class="btn primary" data-act="print">Imprimer la fiche</button>'+
+    '<button class="btn" data-act="csv">Copier pour Excel</button>'+
+  '</div>'+
+  '<article class="paper"><div class="paper-head"><img alt="" src="'+LOGO+'"><h3>Fiche de visite terrain produits divers</h3><span style="width:60px" class="noprint"></span></div>'+
+    '<dl><dt>Nom et fonction de l’agent</dt><dd>'+esc(ag)+(first.fonction?', '+esc(first.fonction):'')+'</dd>'+
+      '<dt>Date</dt><dd>'+fmtDate(ui.ficheDate)+'</dd>'+
+      '<dt>Département</dt><dd>'+esc(list.map(function(v){return v.departement;}).filter(function(a,i,arr){return a && arr.indexOf(a)===i;}).join(' / '))+'</dd>'+
+      '<dt>Zone opérationnelle</dt><dd>'+esc(first.zone||'')+'</dd>'+
+      '<dt>Secteur</dt><dd>'+esc(first.secteurGeo||'')+'</dd></dl>'+
+    '<div class="scroll-x"><table><thead><tr><th>N°</th><th>Nom du client</th><th>Contact</th><th>Métier</th><th>Opération</th><th>Produits vendus</th><th>Montant (FCFA)</th><th>Localisation</th><th>Observations</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<h4 style="margin:16px 0 6px;font-family:var(--f-display)">Valeurs de fin de journée</h4>'+
+    '<div class="scroll-x"><table style="min-width:0"><tbody>'+
+      '<tr><th>Visites</th><td>'+t.n+'</td><th>Ventes cash</th><td>'+num(t.cash)+' FCFA</td><th>Ventes à crédit</th><td>'+num(t.credit)+' FCFA</td></tr>'+
+      '<tr><th>Total des ventes</th><td>'+num(t.ca)+' FCFA</td><th>Recouvrements</th><td>'+num(t.recouv)+' FCFA</td><th>Livraisons ('+t.nLivre+')</th><td>'+num(t.livre)+' FCFA</td></tr>'+
+      '<tr><th>Espèces à remettre</th><td>'+num(t.attendu)+' FCFA</td><th>Espèces remises</th><td>'+(c?num(c.remis)+' FCFA':(ui.ficheAgent?'Non clôturée':'Voir par agent'))+'</td><th>Écart</th><td>'+(c?num(c.remis-t.attendu)+' FCFA':'')+'</td></tr>'+
+    '</tbody></table></div>'+
+  '</article>';
+}
+function csvText(){
+  var q=function(s){ return '"'+String(s==null?'':s).replace(/"/g,'""')+'"'; };
+  var lines=[['N°','Date','Agent','Zone','Nom du client','Contact','Métier','Département','Opération','Produits vendus','Montant (FCFA)','Quartier','Localisation','Statut','Observations'].map(q).join(';')];
+  ficheData().forEach(function(v,i){
+    lines.push([i+1,fmtDate(v.date),v.agent,v.zone,v.client,v.contact,v.secteur,v.departement||'',v.operation,lignesText(v),v.montant||0,v.quartier||'',v.localisation,stat(v.statut).l,v.observations].map(q).join(';'));
+  });
+  return lines.join('\n');
+}
+function copyText(t,okMsg){
+  function fallback(){
+    var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    var ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+    toast(ok?okMsg:'Copie impossible depuis cet appareil.');
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){toast(okMsg);},fallback); } else fallback();
+}
+
+/* ---------- événements globaux ---------- */
+document.addEventListener('click',function(e){
+  var t=e.target;
+  var o=t.closest('[data-open]'); if(o){ openModal(o.getAttribute('data-open')); return; }
+  var ed=t.closest('[data-edit]'); if(ed){ ui.editId=ed.getAttribute('data-edit'); closeModal(); if(location.hash==='#nouvelle') render(); else location.hash='#nouvelle'; return; }
+  var cl=t.closest('[data-cl]'); if(cl){ ui.clAgent=cl.getAttribute('data-cl'); ui.clDate=ui.day; location.hash='#cloture'; return; }
+  var st=t.closest('[data-st]'); if(st){ ui.stF=st.getAttribute('data-st'); ui.shown=40; document.querySelectorAll('.fchip').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-st')===ui.stF?'true':'false'); }); renderList(); return; }
+  var a=t.closest('[data-act]'); if(!a) return;
+  var act=a.getAttribute('data-act');
+  if(act==='close'){ if(t===a) closeModal(); return; }
+  if(act==='close-btn'){ closeModal(); return; }
+  if(act==='del'){ ui.confirmDel=true; drawModal(); return; }
+  if(act==='del-yes'){
+    var id=ui.modalId; visits=visits.filter(function(v){return v.id!==id;}); saveAll(); closeModal(); render(); toast('Visite supprimée'); return;
+  }
+  if(act==='prev'){ ui.day=addDays(ui.day,-1); render(); return; }
+  if(act==='next'){ if(ui.day<todayISO()){ ui.day=addDays(ui.day,1); render(); } return; }
+  if(act==='clear'){ ui.confirmClear=true; render(); return; }
+  if(act==='clear-no'){ ui.confirmClear=false; render(); return; }
+  if(act==='clear-yes'){ visits=[]; clotures={}; prefs.demo=false; ui.confirmClear=false; saveAll(); render(); toast('Toutes les visites ont été effacées'); return; }
+  if(act==='reset'){ ui.confirmReset=true; render(); return; }
+  if(act==='reset-no'){ ui.confirmReset=false; render(); return; }
+  if(act==='reset-yes'){ var dm=makeDemo(); visits=dm.visits; clotures=dm.clotures; prefs.demo=true; ui.confirmReset=false; saveAll(); render(); toast('Données de démonstration rechargées'); return; }
+  if(act==='more'){ ui.shown+=40; renderList(); return; }
+  if(act==='print'){ try{ window.print(); }catch(err){ toast('Impression indisponible ici.'); } return; }
+  if(act==='csv'){ copyText(csvText(),'Fiche copiée : collez-la dans Excel'); return; }
+});
+document.addEventListener('change',function(e){
+  var c=e.target.getAttribute && e.target.getAttribute('data-ctl'); if(!c) return;
+  var v=e.target.value;
+  if(c==='day'){ if(v) ui.day=v; render(); }
+  else if(c==='agentF'){ ui.agentF=v; render(); }
+  else if(c==='period'){ ui.period = v==='custom' ? 'custom' : parseInt(v,10); render(); }
+  else if(c==='from'){ if(v) ui.from=v; render(); }
+  else if(c==='to'){ if(v) ui.to=v; render(); }
+  else if(c==='agentL'){ ui.agentL=v; ui.shown=40; renderList(); }
+  else if(c==='deptF'){ ui.deptF=v; render(); }
+  else if(c==='deptL'){ ui.deptL=v; ui.shown=40; renderList(); }
+  else if(c==='opL'){ ui.opL=v; ui.shown=40; renderList(); }
+  else if(c==='dateL'){ ui.dateL=v; ui.shown=40; renderList(); }
+  else if(c==='ficheDate'){ if(v) ui.ficheDate=v; render(); }
+  else if(c==='ficheAgent'){ ui.ficheAgent=v; render(); }
+  else if(c==='clDate'){ if(v) ui.clDate=v; render(); }
+  else if(c==='clAgent'){ ui.clAgent=v; render(); }
+});
+document.addEventListener('input',function(e){
+  var el=e.target;
+  if(el.classList && el.classList.contains('amt')){
+    var pos=el.selectionStart||0, before=digits(el.value.slice(0,pos)).length, f=group(el.value), np=0, cnt=0;
+    el.value=f;
+    while(np<f.length && cnt<before){ if(/\d/.test(f.charAt(np))) cnt++; np++; }
+    try{ el.setSelectionRange(np,np); }catch(x){}
+  }
+});
+document.addEventListener('input',function(e){
+  if(e.target.id==='q'){ ui.q=e.target.value; ui.shown=40; renderList(); }
+});
+document.addEventListener('keydown',function(e){ if(e.key==='Escape' && ui.modalId) closeModal(); });
+window.addEventListener('hashchange',route);
+route();
+})();
+
+</script>
+</body>
+</html>
